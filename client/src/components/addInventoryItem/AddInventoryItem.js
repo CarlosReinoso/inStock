@@ -81,11 +81,13 @@ export default class AddInventoryItem extends Component {
     });
   };
 
-  handleSubmit = (e) => {
+  addItem = (e) => {
     e.preventDefault();
+
     const warehouse = this.state.warehouseList.find(
-      (i) => i.name === this.state.item.warehouseName
+      (i) => i.name === this.state.warehouseSelected
     );
+
     if (
       warehouse.id === "" ||
       this.state.warehouseSelected === "" ||
@@ -97,10 +99,8 @@ export default class AddInventoryItem extends Component {
     ) {
       alert("Please fill in all fields");
     } else {
-      console.log("warehouse", warehouse);
-
       axios
-        .post(`${URL}/inventory/add`, {
+        .post(`${URL}/item/add`, {
           warehouseID: warehouse.id,
           warehouseName: this.state.item.warehouseName,
           itemName: e.target.itemName.value,
@@ -156,7 +156,7 @@ export default class AddInventoryItem extends Component {
           <div className="inventory-form__hr" />
 
           <form
-            onSubmit={(e) => this.handleSubmit(e)}
+            onSubmit={(e) => this.addItem(e)}
             className="inventory-form__form"
           >
             <div className="inventory-form__form-top">
@@ -196,55 +196,65 @@ export default class AddInventoryItem extends Component {
                   ))}
                 </select>
               </div>
-            </div>
-            <div className="inventory-form__hr" />
-            <div className="inventory-form__vr" />
-            <div className="inventory-form__form-right">
-              <h2 className="inventory-form__form-title">Item Availability</h2>
-              <h3>Status</h3>
-              <div className="inventory-form__radios-container">
-                <div className="inventory-form__radios-container--half">
-                  <input
-                    onChange={this.handleRadioSelector}
-                    className="inventory-form__form-right--status-input"
-                    type="radio"
-                    name="status"
-                    value="In Stock"
-                    checked={this.state.item.status === "In Stock"}
-                  />
-                  <label
-                    className="inventory-form__form-right--status"
-                    htmlFor="status"
-                  >
-                    In Stock
-                  </label>
-                </div>
-                <div className="inventory-form__radios-container--half">
-                  <input
-                    onChange={this.handleRadioSelector}
-                    className="inventory-form__form-right--status-input"
-                    type="radio"
-                    name="status"
-                    value="Out of Stock"
-                    checked={this.state.item.status === "Out of Stock"}
-                  />
-                  <label
-                    className="inventory-form__form-right--status"
-                    htmlFor="status"
-                  >
-                    Out of Stock
-                  </label>
+              <div className="inventory-form__hr" />
+              <div className="inventory-form__vr" />
+              <div className="inventory-form__form-right">
+                <h2 className="inventory-form__form-title">
+                  Item Availability
+                </h2>
+                <h3>Status</h3>
+                <div className="inventory-form__radios-container">
+                  <div className="inventory-form__radios-container--half">
+                    <input
+                      onChange={this.handleRadioSelector}
+                      className="inventory-form__form-right--status-input"
+                      type="radio"
+                      name="status"
+                      value="In Stock"
+                      checked={this.state.item.status === "In Stock"}
+                    />
+                    <label
+                      className="inventory-form__form-right--status"
+                      htmlFor="status"
+                    >
+                      In Stock
+                    </label>
+                  </div>
+                  <div className="inventory-form__radios-container--half">
+                    <input
+                      onChange={this.handleRadioSelector}
+                      className="inventory-form__form-right--status-input"
+                      type="radio"
+                      name="status"
+                      value="Out of Stock"
+                      checked={this.state.item.status === "Out of Stock"}
+                    />
+                    <label
+                      className="inventory-form__form-right--status"
+                      htmlFor="status"
+                    >
+                      Out of Stock
+                    </label>
+                  </div>
                 </div>
                 <h3>Quantity</h3>
                 <input
+                  onChange={this.quantityHandler}
                   className="input-form inventory-form__form-right--quantity"
                   type="number"
                   name="quantity"
+                  min="0"
+                  value={this.state.item.quantity}
                 />
                 <h3>Warehouse</h3>
                 <select
-                  value={this.state.warehouseSelected}
-                  onChange={this.handleChange}
+                  onChange={this.handleTextInput}
+                  name="warehouseName"
+                  value={
+                    this.state.item.warehouseName
+                      ? this.state.item.warehouseName
+                      : this.state.warehouseSelected
+                  }
                   className="inventory-form__form-select"
                 >
                   {this.state.warehouseList.map((item) => (
@@ -252,31 +262,6 @@ export default class AddInventoryItem extends Component {
                   ))}
                 </select>
               </div>
-
-              <h3>Quantity</h3>
-              <input
-                onChange={this.quantityHandler}
-                className="input-form inventory-form__form-right--quantity"
-                type="number"
-                name="quantity"
-                min="0"
-                value={this.state.item.quantity}
-              />
-              <h3>Warehouse</h3>
-              <select
-                onChange={this.handleTextInput}
-                name="warehouseName"
-                value={
-                  this.state.item.warehouseName
-                    ? this.state.item.warehouseName
-                    : this.state.warehouseSelected
-                }
-                className="inventory-form__form-select"
-              >
-                {this.state.warehouseList.map((item) => (
-                  <option value={item.name}>{item.name}</option>
-                ))}
-              </select>
             </div>
 
             <div className="inventory-form__form-button-container">
